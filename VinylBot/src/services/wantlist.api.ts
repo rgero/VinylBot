@@ -3,6 +3,7 @@ import { WantedItem } from "../interfaces/WantedItem.js";
 import supabase from "./supabase.js";
 
 type WantedItemRow = Omit<WantedItem, 'imageUrl'> & { image_url?: string };
+const COMPLETE_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const toWantedItem = ({ image_url, ...item }: WantedItemRow): WantedItem => ({
   ...item,
@@ -26,10 +27,11 @@ export const getWantList = async (query: { type: string; term: string }): Promis
 
 
 export const addWantedItem = async (newWantedItem: WantedItem): Promise<AddStatus> => {
-  const { imageUrl, ...item } = newWantedItem;
+  const { imageUrl, releaseDate, ...item } = newWantedItem;
   const { error } = await supabase.from('wanted_items').insert([{
     ...item,
     ...(imageUrl !== undefined ? { image_url: imageUrl } : {}),
+    ...(releaseDate && COMPLETE_DATE_PATTERN.test(releaseDate) ? { release_date: releaseDate } : {}),
   }]);
 
   if (error) {

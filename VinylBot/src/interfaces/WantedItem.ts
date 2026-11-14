@@ -5,5 +5,6 @@ export interface WantedItem extends BaseVinyl {
   imageUrl?: string,
   searcher: string[],
   notes?: string,
-  length?: number
+  length?: number,
+  releaseDate?: string;
 }

@@ -69,7 +69,7 @@ describe('updateReleaseDates', () => {
       { id: 2, release_date: '2001-02-03' },
     ]);
 
-    expect(fromMock).toHaveBeenCalledWith('vinyls');
+    expect(fromMock).toHaveBeenCalledWith('wanted_items');
     expect(updateMock).toHaveBeenNthCalledWith(1, { release_date: '2000-01-01' });
     expect(updateMock).toHaveBeenNthCalledWith(2, { release_date: '2001-02-03' });
     expect(eqMock).toHaveBeenNthCalledWith(1, 'id', 1);

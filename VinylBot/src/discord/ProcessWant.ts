@@ -41,7 +41,7 @@ export const ProcessWant = async (message: Message) => {
       return message.reply("⚠️ You already own this.");
     }
 
-    const status = await addWantedItem({artist: artists, album: albumName,imageUrl: albumArt, notes, searcher: [userID.id], length: length || 0});
+    const status = await addWantedItem({artist: artists, album: albumName,imageUrl: albumArt, notes, searcher: [userID.id], length: length || 0, releaseDate: releaseDate || undefined});
     if (status === "ERROR") {
       return message.reply("❌ System error: Could not save to database.");
     }

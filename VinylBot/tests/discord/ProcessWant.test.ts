@@ -99,6 +99,7 @@ describe("ProcessWant", () => {
       searcher: ["user_123"],
       notes: "personal notes",
       length: 60,
+      releaseDate: "2024-01-01",
     });
 
     const replyPayload = message.reply.mock.calls[0][0];

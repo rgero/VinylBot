@@ -24,10 +24,14 @@ COPY src ./src
 # Build TypeScript output
 RUN npm run build
 
-# Remove devDependencies to prepare lightweight production node_modules
-RUN npm prune --production
+# STEP 3: Production Dependencies Stage
+FROM node:24-alpine AS production-deps
+WORKDIR /usr/src/app
 
-# STEP 3: Production Runner Stage
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+# STEP 4: Production Runner Stage
 FROM node:24-alpine AS runner
 WORKDIR /usr/src/app
 
@@ -38,7 +42,7 @@ ENV NODE_ENV=production
 
 # Copy pruned node_modules and built artifacts directly with correct user ownership
 COPY --chown=node:node package.json ./
-COPY --chown=node:node --from=deps /usr/src/app/node_modules ./node_modules
+COPY --chown=node:node --from=production-deps /usr/src/app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /usr/src/app/dist ./dist
 COPY --chown=node:node discordMapping.json ./
 

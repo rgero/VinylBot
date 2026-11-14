@@ -38,7 +38,7 @@ export const updateReleaseDates = async (rows: ReleaseDateRow[]) => {
   for (const [index, row] of rows.entries()) {
     const progress = `[${index + 1}/${rows.length}]`;
     const { data, error } = await supabase
-      .from("vinyls")
+      .from("wanted_items")
       .update({ release_date: row.release_date })
       .eq("id", row.id)
       .select("id");

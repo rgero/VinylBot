@@ -30,6 +30,11 @@ const isVinylVersion = (v: { format?: string; major_formats?: string[]; title?: 
   return isVinyl && !isPromo;
 };
 
+const COMPLETE_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const completeReleaseDate = (released?: string) =>
+  released && COMPLETE_DATE_PATTERN.test(released) ? released : undefined;
+
 /** Standalone releases (no master) expose formats on the release resource. */
 export const isVinylReleaseFormat = (
   formats?: Array<{ name?: string; descriptions?: string[] }>
@@ -120,11 +125,14 @@ export const CheckAlbumExistence = async (
     const versions = versionsRes.data.versions;
     if (!versions?.length) continue;
 
-    if (versions.some(isVinylVersion)) {
+    const vinylVersion = versions.find(isVinylVersion);
+    if (vinylVersion) {
+      const releaseDate = completeReleaseDate(vinylVersion.released);
       return {
         title: result.title,
         cover: result.cover_image,
         exists: true,
+        ...(releaseDate ? { releaseDate } : {}),
       };
     }
   }
@@ -143,10 +151,12 @@ export const CheckAlbumExistence = async (
     const title = releaseRes.data.title ?? result.title;
     const isPromo = title.toLowerCase().includes("promo");
     if (!isPromo && isVinylReleaseFormat(releaseRes.data.formats)) {
+      const releaseDate = completeReleaseDate(releaseRes.data.released);
       return {
         title: result.title,
         cover: result.cover_image ?? releaseRes.data.images?.[0]?.uri,
         exists: true,
+        ...(releaseDate ? { releaseDate } : {}),
       };
     }
   }
