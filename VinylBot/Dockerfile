@@ -44,7 +44,6 @@ ENV NODE_ENV=production
 COPY --chown=node:node package.json ./
 COPY --chown=node:node --from=production-deps /usr/src/app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /usr/src/app/dist ./dist
-COPY --chown=node:node discordMapping.json ./
 
 # NOTE: Removed service-account.json. Provide credentials dynamically at runtime!
 

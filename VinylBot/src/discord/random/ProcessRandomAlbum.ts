@@ -30,7 +30,7 @@ export const ProcessRandomAlbum = async (message: Message, context: CommandConte
       return;
     }
 
-    targetUser = await getUserByName(getDropdownValue(message.author.username, message.author.id));
+    targetUser = await getUserByName(await getDropdownValue(message.author.username, message.author.id));
     if (mentions.length === 1) {
       targetUser = await getUserById(mentions[0]); 
       titleSuffix = `liked by ${targetUser ? targetUser.name : "Unknown User"}`;

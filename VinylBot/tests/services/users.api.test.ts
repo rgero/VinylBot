@@ -10,7 +10,7 @@ vi.mock('../../src/services/supabase.js', () => ({
   },
 }));
 
-import { getNameById, getUserById, getUserByName, getUsers } from '../../src/services/users.api';
+import { getNameById, getUserByDiscordId, getUserById, getUserByName, getUsers } from '../../src/services/users.api';
 
 describe('users.api', () => {
   beforeEach(() => {
@@ -116,6 +116,37 @@ describe('users.api', () => {
 
     expect(result).toBeNull();
     expect(consoleSpy).toHaveBeenCalledWith('Error fetching username:', 'bad');
+    consoleSpy.mockRestore();
+  });
+
+  it('getUserByDiscordId returns the matching profile', async () => {
+    const maybeSingleMock = vi.fn().mockResolvedValue({
+      data: { id: 'id-1', name: 'alice', discord_id: 'discord-1' },
+      error: null,
+    });
+    const eqMock = vi.fn().mockReturnValue({ maybeSingle: maybeSingleMock });
+    const selectMock = vi.fn().mockReturnValue({ eq: eqMock });
+    fromMock.mockReturnValue({ select: selectMock });
+
+    const result = await getUserByDiscordId('discord-1');
+
+    expect(fromMock).toHaveBeenCalledWith('users');
+    expect(selectMock).toHaveBeenCalledWith('*');
+    expect(eqMock).toHaveBeenCalledWith('discord_id', 'discord-1');
+    expect(result).toEqual({ id: 'id-1', name: 'alice', discord_id: 'discord-1' });
+  });
+
+  it('getUserByDiscordId returns null and logs on error', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const maybeSingleMock = vi.fn().mockResolvedValue({ data: null, error: { message: 'bad' } });
+    const eqMock = vi.fn().mockReturnValue({ maybeSingle: maybeSingleMock });
+    const selectMock = vi.fn().mockReturnValue({ eq: eqMock });
+    fromMock.mockReturnValue({ select: selectMock });
+
+    const result = await getUserByDiscordId('discord-1');
+
+    expect(result).toBeNull();
+    expect(consoleSpy).toHaveBeenCalledWith('Error fetching user by Discord ID:', 'bad');
     consoleSpy.mockRestore();
   });
 });

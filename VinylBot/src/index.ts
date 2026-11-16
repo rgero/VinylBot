@@ -46,7 +46,7 @@ client.on("messageCreate", async (message: Message) => {
 
   const isDirectMessage = message.guildId === null;
 
-  if (isDirectMessage && !isAuthorizedDirectMessageUser(message.author)) {
+  if (isDirectMessage && !(await isAuthorizedDirectMessageUser(message.author))) {
     return;
   }
 

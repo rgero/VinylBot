@@ -19,7 +19,7 @@ export const ProcessRandomLowAlbum = async (message: Message, context: CommandCo
       return;
     }
 
-    const currentUserName = getDropdownValue(message.author.username, message.author.id);
+    const currentUserName = await getDropdownValue(message.author.username, message.author.id);
     let targetUser: User | null = await getUserByName(currentUserName);
     let vinyls: Vinyl[] = [];
     let titleSuffix = "";

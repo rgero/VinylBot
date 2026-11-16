@@ -24,7 +24,7 @@ export const ProcessTopArtists = async (message: Message, context: CommandContex
     let list: ItemCount[] = [];
     if (flags.mine) {
       const userMap = await resolveUserMap();
-      const requesterName = getDropdownValue(message.author.username, message.author.id).toLowerCase();
+      const requesterName = (await getDropdownValue(message.author.username, message.author.id)).toLowerCase();
       const requesterIds = userMap.get(requesterName);
 
       if (!requesterIds?.length) {

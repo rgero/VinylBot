@@ -12,7 +12,7 @@ export const GetPlaysList = async (message: Message, context: CommandContext): P
     const { mentions, flags, query } = context;
     const userMap = await resolveUserMap();
 
-    const requesterName = getDropdownValue(message.author.username, message.author.id).toLowerCase();
+    const requesterName = (await getDropdownValue(message.author.username, message.author.id)).toLowerCase();
     const requesterIds = userMap.get(requesterName) as UUID[] | undefined;
 
     let limit = 0;

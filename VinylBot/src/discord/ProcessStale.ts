@@ -35,7 +35,7 @@ export const ProcessStale = async (message: Message) => {
 
   if (flags.mine) {
     const userMap = await resolveUserMap();
-    const requesterName = getDropdownValue(message.author.username, message.author.id).toLowerCase();
+    const requesterName = (await getDropdownValue(message.author.username, message.author.id)).toLowerCase();
     targetID = (userMap.get(requesterName) as UUID[] | undefined)?.[0];
 
     if (!targetID) {

@@ -1,8 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import fs from "fs";
+const { getUserByDiscordIdMock, getUserByNameMock } = vi.hoisted(() => ({
+  getUserByDiscordIdMock: vi.fn(),
+  getUserByNameMock: vi.fn(),
+}));
 
-vi.mock("fs");
+vi.mock("../../src/services/users.api.js", () => ({
+  getUserByDiscordId: getUserByDiscordIdMock,
+  getUserByName: getUserByNameMock,
+}));
 
 describe("getDropdownValue", () => {
   beforeEach(() => {
@@ -11,64 +17,31 @@ describe("getDropdownValue", () => {
   });
 
   it("should return the mapped value for a known discordId", async () => {
-    const mockMapping = {
-      geminni: {
-        displayName: "Anna",
-        discordId: "123456",
-      },
-    };
-    vi.spyOn(fs, 'readFileSync').mockReturnValue(JSON.stringify(mockMapping));
+    getUserByDiscordIdMock.mockResolvedValue({ id: "anna-id", name: "Anna" });
 
     const { getDropdownValue } = await import("../../src/utils/discordToDropdown.js");
 
-    expect(getDropdownValue("geminni", "123456")).toBe("Anna");
+    await expect(getDropdownValue("geminni", "123456")).resolves.toBe("Anna");
+    expect(getUserByDiscordIdMock).toHaveBeenCalledWith("123456");
+    expect(getUserByNameMock).not.toHaveBeenCalled();
   });
 
-  it("should fall back to the username when no matching discordId is provided", async () => {
-    const mockMapping = {
-      geminni: {
-        displayName: "Anna",
-        discordId: "123456",
-      },
-    };
-    vi.spyOn(fs, 'readFileSync').mockReturnValue(JSON.stringify(mockMapping));
+  it("falls back to a profile name when the Discord ID is not mapped", async () => {
+    getUserByDiscordIdMock.mockResolvedValue(null);
+    getUserByNameMock.mockResolvedValue({ id: "anna-id", name: "Anna" });
 
     const { getDropdownValue } = await import("../../src/utils/discordToDropdown.js");
 
-    expect(getDropdownValue("geminni", "999999")).toBe("Anna");
+    await expect(getDropdownValue("anna", "999999")).resolves.toBe("Anna");
+    expect(getUserByNameMock).toHaveBeenCalledWith("anna");
   });
 
-  it("should return 'Unknown' when the mapping is not found by discordId", async () => {
-    const mockMapping = {
-      roymond: {
-        displayName: "Roy",
-        discordId: "111",
-      },
-      geminni: {
-        displayName: "Anna",
-        discordId: "222",
-      },
-    };
-    vi.spyOn(fs, 'readFileSync').mockReturnValue(JSON.stringify(mockMapping));
+  it("returns Unknown when no profile matches", async () => {
+    getUserByDiscordIdMock.mockResolvedValue(null);
+    getUserByNameMock.mockResolvedValue(null);
 
     const { getDropdownValue } = await import("../../src/utils/discordToDropdown.js");
 
-    expect(getDropdownValue("roymond", "222", null)).toBe("Anna");
-  });
-
-  it("should return 'Unknown' and log error if the file fails to load", async () => {
-    // Simulate file not found or permission error
-    vi.spyOn(fs, 'readFileSync').mockImplementation(() => {
-      throw new Error("File not found");
-    });
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    const { getDropdownValue } = await import("../../src/utils/discordToDropdown.js");
-
-    expect(getDropdownValue("anyUser")).toBe("Unknown");
-    expect(consoleSpy).toHaveBeenCalledWith(
-      "Failed to load discordMapping.json",
-      expect.any(Error)
-    );
+    await expect(getDropdownValue("anyUser", "123456")).resolves.toBe("Unknown");
   });
 });

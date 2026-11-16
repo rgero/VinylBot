@@ -23,7 +23,7 @@ export const ProcessRandomUnplayedAlbum = async (message: Message, context: Comm
     const isMention = mentions?.length === 1;
     const targetUser: User | null = isMention
       ? await getUserById(mentions[0])
-      : await getUserByName(getDropdownValue(message.author.username, message.author.id));
+      : await getUserByName(await getDropdownValue(message.author.username, message.author.id));
 
     if (!targetUser) {
       return message.reply("❌ No matching user profile found for logging.");

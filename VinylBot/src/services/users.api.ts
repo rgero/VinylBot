@@ -46,3 +46,18 @@ export const getUserById = async (id: string): Promise<User | null> => {
 
   return data ?? null;
 }
+
+export const getUserByDiscordId = async (discordId: string): Promise<User | null> => {
+  const { data, error } = await supabase
+    .from('users')
+    .select('*')
+    .eq('discord_id', discordId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error fetching user by Discord ID:", error.message);
+    return null;
+  }
+
+  return data ?? null;
+}

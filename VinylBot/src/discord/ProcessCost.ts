@@ -49,7 +49,7 @@ export const ProcessCost = async (message: Message) => {
       let targetId: string | undefined = mentions[0];
       if (!targetId) {
         const userMap = await resolveUserMap();
-        const requesterName = getDropdownValue(message.author.username, message.author.id).toLowerCase();
+        const requesterName = (await getDropdownValue(message.author.username, message.author.id)).toLowerCase();
         const requesterIds = userMap.get(requesterName);
 
         if (!requesterIds?.length) {

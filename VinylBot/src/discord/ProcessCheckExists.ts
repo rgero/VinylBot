@@ -87,7 +87,8 @@ export const ProcessCheckExists = async (message: Message) => {
         await interaction.deferUpdate();
 
         try {
-          const userRecord = await getUserByName(getDropdownValue(message.author.username, message.author.id));
+          const mappedRequester = await getDropdownValue(message.author.username, message.author.id);
+          const userRecord = await getUserByName(mappedRequester);
 
           if (!userRecord) {
             return interaction.followUp({ content: "⚠️ User not found in system.", ephemeral: true });

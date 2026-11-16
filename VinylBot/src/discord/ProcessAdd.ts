@@ -23,10 +23,11 @@ export const ProcessAdd = async (message: Message) => {
       await message.suppressEmbeds(true);
     }
 
-    const [spotifyData, userID] = await Promise.all([
+    const [spotifyData, mappedRequester] = await Promise.all([
       getSpotifyData(parsed),
-      getUserByName(getDropdownValue(message.author?.username || "Unknown", message.author.id))
+      getDropdownValue(message.author?.username || "Unknown", message.author.id)
     ]);
+    const userID = await getUserByName(mappedRequester);
 
     if (!userID) {
       return message.reply("⚠️ User not found in system.");
@@ -42,8 +43,6 @@ export const ProcessAdd = async (message: Message) => {
     }
     const isDuplicate = status === "DUPLICATE";
     
-    const mappedRequester = getDropdownValue(message.author?.username || "", message.author.id);
-
     const embed = new EmbedBuilder()
       .setTitle(isDuplicate ? `⚠️ Already Listed: ${escapeColons(albumName)}` : `✅ Added: ${escapeColons(albumName)}`)
       .setDescription(escapeColons(artists))
