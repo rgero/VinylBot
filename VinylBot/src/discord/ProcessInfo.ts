@@ -56,6 +56,11 @@ const buildVinylEmbed = async (vinyl: Vinyl) => {
         inline: true,
       },
       {
+        name: "Speed",
+        value: vinyl.playSpeed ? `${vinyl.playSpeed} rpm` : "Unknown",
+        inline: true,
+      },
+      {
         name: "Tags",
         value: vinyl.tags && vinyl.tags.length > 0 ? vinyl.tags.map(tag => `\`${tag}\``).join(" ") :  "None",
       },

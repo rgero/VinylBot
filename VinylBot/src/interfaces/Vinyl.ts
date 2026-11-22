@@ -18,6 +18,7 @@ export interface Vinyl extends BaseVinyl{
   doubleLP: boolean;
   tags?: string[];
   releaseDate?: string;
+  playSpeed?: number;
 }
 
 export type VinylWithLocation = {

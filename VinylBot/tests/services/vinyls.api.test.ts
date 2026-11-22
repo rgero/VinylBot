@@ -64,7 +64,7 @@ describe('vinyls.api', () => {
       artist: 'A', album: 'B', owners: [], purchase_date: '2026-10-02',
       image_url: null, double_lp: false, purchase_number: 0, purchased_by: [],
       liked_by: [], play_count: 99, purchase_location: 12,
-      purchaseLocation: { name: 'Store' }, playlogs: [{ count: 3 }],
+      purchaseLocation: { name: 'Store' }, playlogs: [{ count: 3 }], play_speed: 45,
     }], error: null });
     fromMock.mockReturnValue(builder);
 
@@ -72,6 +72,7 @@ describe('vinyls.api', () => {
       artist: 'A', album: 'B', owners: [], purchaseDate: '2026-10-02',
       imageUrl: null, doubleLP: false, purchaseNumber: 0, purchasedBy: [],
       likedBy: [], playCount: 3, purchaseLocation: { name: 'Store' },
+      playSpeed: 45,
     }]);
     expect(builder.select).toHaveBeenCalledWith('*, playlogs(count), purchaseLocation:locations (name)');
   });
@@ -91,6 +92,22 @@ describe('vinyls.api', () => {
       artist: 'A', album: 'B', owners: [], purchase_date: '2026-10-02',
       image_url: 'img', double_lp: false, purchase_number: 0, purchased_by: [],
       liked_by: [], price: 0, length: 0, notes: '', tags: [], release_date: '2020-02-29',
+      play_speed: 33,
+    });
+  });
+
+  it('inserts an explicit play speed', async () => {
+    const builder = makeAwaitableBuilder({ data: { id: 1 }, error: null });
+    fromMock.mockReturnValue(builder);
+
+    await addVinyl({
+      artist: 'A', album: 'B', owners: [], purchaseDate: '2026-10-02',
+      imageUrl: 'img', doubleLP: false, playSpeed: 45,
+    } as any);
+
+    expect(builder.insert).toHaveBeenCalledWith({
+      artist: 'A', album: 'B', owners: [], purchase_date: '2026-10-02',
+      image_url: 'img', double_lp: false, play_speed: 45,
     });
   });
 
@@ -105,7 +122,7 @@ describe('vinyls.api', () => {
 
     expect(builder.insert).toHaveBeenCalledWith({
       artist: 'A', album: 'B', owners: [], purchase_date: '2026-10-02',
-      image_url: 'img', double_lp: false,
+      image_url: 'img', double_lp: false, play_speed: 33,
     });
   });
 

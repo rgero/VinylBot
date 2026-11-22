@@ -7,7 +7,7 @@ import { filterVinylsByTags } from "../utils/tagFilters.js";
 import { sortItems } from "../utils/sortItems.js";
 import supabase from "./supabase.js";
 
-type VinylRow = Omit<Vinyl, 'purchaseNumber' | 'purchaseDate' | 'purchasedBy' | 'likedBy' | 'imageUrl' | 'doubleLP' | 'playCount'> & {
+type VinylRow = Omit<Vinyl, 'purchaseNumber' | 'purchaseDate' | 'purchasedBy' | 'likedBy' | 'imageUrl' | 'doubleLP' | 'playCount' | 'playSpeed'> & {
   purchase_number?: number;
   purchase_date: string;
   purchased_by?: string[];
@@ -17,6 +17,7 @@ type VinylRow = Omit<Vinyl, 'purchaseNumber' | 'purchaseDate' | 'purchasedBy' | 
   play_count?: number;
   purchase_location?: string | number | null;
   playlogs?: { count?: number }[];
+  play_speed?: number;
 };
 
 const VINYL_SELECT = "*, playlogs(count)";
@@ -25,8 +26,7 @@ const COMPLETE_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const toVinyl = (row: VinylRow): Vinyl => {
   const {
-    purchase_number, purchase_date, purchased_by, liked_by, image_url,
-    double_lp, play_count, purchase_location, playlogs, ...vinyl
+    purchase_number, purchase_date, purchased_by, liked_by, image_url, double_lp, play_count, purchase_location, playlogs, play_speed, ...vinyl
   } = row;
 
   return {
@@ -38,6 +38,7 @@ const toVinyl = (row: VinylRow): Vinyl => {
     ...('purchased_by' in row ? { purchasedBy: purchased_by } : {}),
     ...('liked_by' in row ? { likedBy: liked_by } : {}),
     ...('play_count' in row ? { playCount: play_count } : {}),
+    ...('play_speed' in row ? { playSpeed: play_speed } : {})
   };
 };
 
@@ -57,6 +58,7 @@ const toVinylInsert = (vinyl: Omit<Vinyl, 'id'>) => ({
   ...(vinyl.notes !== undefined ? { notes: vinyl.notes } : {}),
   ...(vinyl.tags !== undefined ? { tags: vinyl.tags } : {}),
   ...(vinyl.releaseDate && COMPLETE_DATE_PATTERN.test(vinyl.releaseDate) ? { release_date: vinyl.releaseDate } : {}),
+  ...(vinyl.playSpeed !== undefined ? { play_speed: vinyl.playSpeed } : { play_speed: 33 }),
 });
 
 const hydrateVinyls = (rows: VinylRow[]): Vinyl[] => rows.map(({ playlogs, ...vinyl }) => ({

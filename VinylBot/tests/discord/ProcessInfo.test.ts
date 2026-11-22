@@ -51,6 +51,7 @@ describe("ProcessInfo Command", () => {
       artist: "Test Artist",
       album: "Test Album",
       owners: ["user1"],
+      playSpeed: 45,
     };
 
     (getFullVinylsByQuery as Mock).mockResolvedValue([mockVinyl]);
@@ -76,6 +77,49 @@ describe("ProcessInfo Command", () => {
 
     expect(getFullVinylsByQuery).toHaveBeenCalledWith("testing");
     expect(getUserById).toHaveBeenCalledWith("user1");
+    expect(mockEdit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        embeds: [
+          expect.objectContaining({
+            data: expect.objectContaining({
+              fields: expect.arrayContaining([
+                expect.objectContaining({
+                  name: "Speed",
+                  value: "45 rpm",
+                }),
+              ]),
+            }),
+          }),
+        ],
+      })
+    );
+  });
+
+  it("should display Unknown for a vinyl without a play speed", async () => {
+    (getFullVinylsByQuery as Mock).mockResolvedValue([{
+      artist: "Test Artist",
+      album: "Test Album",
+      owners: [],
+    }]);
+
+    await ProcessInfo(mockMessage as Message);
+
+    expect(mockEdit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        embeds: [
+          expect.objectContaining({
+            data: expect.objectContaining({
+              fields: expect.arrayContaining([
+                expect.objectContaining({
+                  name: "Speed",
+                  value: "Unknown",
+                }),
+              ]),
+            }),
+          }),
+        ],
+      })
+    );
   });
 
   it("should handle no results found", async () => {
