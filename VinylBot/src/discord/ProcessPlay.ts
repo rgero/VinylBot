@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ComponentType, Message, MessageActionRowComponentBuilder, StringSelectMenuBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, Message, MessageActionRowComponentBuilder, StringSelectMenuBuilder } from "discord.js";
 import { getVinylID, getVinylsByQuery } from "../services/vinyls.api.js";
 
 import { PlayLog } from "../interfaces/PlayLog.js";
@@ -104,21 +104,34 @@ export const ProcessPlay = async (message: Message) => {
   const row = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
     new StringSelectMenuBuilder().setCustomId("select_album").setPlaceholder("Choose an album...").addOptions(options)
   );
+  const cancelRow = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+    new ButtonBuilder()
+      .setCustomId("cancel_album_selection")
+      .setLabel("Cancel")
+      .setStyle(ButtonStyle.Secondary)
+  );
 
   const reply = await message.reply({ 
     content: `Multiple matches found (${listenerCount} listener${listenerCount === 1 ? "" : "s"}):`, 
-    components: [row] 
+    components: [row, cancelRow]
   });
 
-  const collector = reply.createMessageComponentCollector({ 
+  let selectionFinished = false;
+  const selectionCollector = reply.createMessageComponentCollector({
     componentType: ComponentType.StringSelect, 
-    max: 1, 
     time: 60000 
   });
+  const cancelCollector = reply.createMessageComponentCollector({
+    componentType: ComponentType.Button,
+    time: 60000,
+  });
 
-  collector.on("collect", async (int) => {
+  selectionCollector.on("collect", async (int) => {
     if (int.user.id !== message.author.id) return int.reply({ content: "Not for you!", ephemeral: true });
-    
+
+    selectionFinished = true;
+    selectionCollector.stop("selected");
+    cancelCollector.stop("selected");
     const selected = data[parseInt(int.values[0])];
     const { artist, album, id: album_id } = selected;
 
@@ -140,8 +153,18 @@ export const ProcessPlay = async (message: Message) => {
     }
   });
 
-  collector.on("end", async (collected, reason) => {
-    if (reason === "time" && collected.size === 0) {
+  cancelCollector.on("collect", async (int) => {
+    if (int.user.id !== message.author.id) return int.reply({ content: "Not for you!", ephemeral: true });
+
+    selectionFinished = true;
+    selectionCollector.stop("cancelled");
+    cancelCollector.stop("cancelled");
+    await int.update({ content: "Selection cancelled.", components: [] });
+  });
+
+  selectionCollector.on("end", async (_collected, reason) => {
+    if (reason === "time" && !selectionFinished) {
+      cancelCollector.stop("time");
       await reply
         .edit({
           content: "⚠️ Selection timed out. Please run `!play` again.",

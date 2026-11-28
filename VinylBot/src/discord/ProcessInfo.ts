@@ -1,4 +1,4 @@
-import {ActionRowBuilder, ComponentType, EmbedBuilder, Message, StringSelectMenuBuilder} from "discord.js";
+import {ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilder, Message, MessageActionRowComponentBuilder, StringSelectMenuBuilder} from "discord.js";
 
 import type { Vinyl } from "../interfaces/Vinyl.js";
 import { escapeColons } from "../utils/escapeColons.js";
@@ -81,31 +81,46 @@ const ProcessMultiple = async (message: Message, data: Vinyl[]) => {
   }));
 
   const row =
-    new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+    new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId("select_album")
         .setPlaceholder("Choose an album...")
         .addOptions(options)
     );
+  const cancelRow =
+    new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+      new ButtonBuilder()
+        .setCustomId("cancel_album_selection")
+        .setLabel("Cancel")
+        .setStyle(ButtonStyle.Secondary)
+    );
 
   const reply = await message.reply({
     content: "Multiple matches found. Please select one:",
-    components: [row],
+    components: [row, cancelRow],
   });
 
-  const collector = reply.createMessageComponentCollector({
+  let selectionFinished = false;
+  const selectionCollector = reply.createMessageComponentCollector({
     componentType: ComponentType.StringSelect,
-    max: 1,
+    time: 60_000,
+  });
+  const cancelCollector = reply.createMessageComponentCollector({
+    componentType: ComponentType.Button,
     time: 60_000,
   });
 
-  collector.on("collect", async (int) => {
+  selectionCollector.on("collect", async (int) => {
     if (int.user.id !== message.author.id) {
       return int.reply({
         content: "This menu is not for you!",
         ephemeral: true,
       });
     }
+
+    selectionFinished = true;
+    selectionCollector.stop("selected");
+    cancelCollector.stop("selected");
 
     try {
       const selected = data[parseInt(int.values[0])];
@@ -129,8 +144,27 @@ const ProcessMultiple = async (message: Message, data: Vinyl[]) => {
     }
   });
 
-  collector.on("end", async (collected, reason) => {
-    if (reason === "time" && collected.size === 0) {
+  cancelCollector.on("collect", async (int) => {
+    if (int.user.id !== message.author.id) {
+      return int.reply({
+        content: "This menu is not for you!",
+        ephemeral: true,
+      });
+    }
+
+    selectionFinished = true;
+    selectionCollector.stop("cancelled");
+    cancelCollector.stop("cancelled");
+    await int.update({
+      content: "Selection cancelled.",
+      embeds: [],
+      components: [],
+    });
+  });
+
+  selectionCollector.on("end", async (_collected, reason) => {
+    if (reason === "time" && !selectionFinished) {
+      cancelCollector.stop("time");
       await reply
         .edit({
           content:
