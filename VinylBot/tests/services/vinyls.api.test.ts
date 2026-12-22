@@ -189,13 +189,16 @@ describe('vinyls.api', () => {
     expect(result).toBe(false);
   });
 
-  it('addVinyl returns DUPLICATE on conflict', async () => {
+  it('addVinyl returns ERROR on conflict', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const builder = makeAwaitableBuilder({ data: null, error: { code: '23505', message: 'dup' } });
     fromMock.mockReturnValue(builder);
 
     const result = await addVinyl({ artist: 'A', album: 'B' } as any);
 
-    expect(result).toBe('DUPLICATE');
+    expect(result).toBe('ERROR');
+    expect(consoleSpy).toHaveBeenCalledWith('Supabase Error:', 'dup');
+    consoleSpy.mockRestore();
   });
 
   it('addVinyl returns ADDED when insert succeeds', async () => {

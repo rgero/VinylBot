@@ -191,8 +191,6 @@ export const addVinyl = async (newVinyl: Omit<Vinyl, 'id'>): Promise<AddStatus> 
     .single();
 
   if (error) {
-    if (error.code === "23505") return "DUPLICATE";
-
     console.error("Supabase Error:", error.message);
     return "ERROR";
   }

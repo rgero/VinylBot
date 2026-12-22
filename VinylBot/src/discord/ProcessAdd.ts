@@ -41,12 +41,11 @@ export const ProcessAdd = async (message: Message) => {
     if (status === "ERROR") {
       return message.reply("❌ System error: Could not save to database.");
     }
-    const isDuplicate = status === "DUPLICATE";
-    
+
     const embed = new EmbedBuilder()
-      .setTitle(isDuplicate ? `⚠️ Already Listed: ${escapeColons(albumName)}` : `✅ Added: ${escapeColons(albumName)}`)
+      .setTitle(`✅ Added: ${escapeColons(albumName)}`)
       .setDescription(escapeColons(artists))
-      .setColor(isDuplicate ? 0xf1c40f : 0x1db954)
+      .setColor(0x1db954)
       .setThumbnail(albumArt)
       .setURL(`https://open.spotify.com/${parsed.type}/${parsed.id}`)
       .addFields(
