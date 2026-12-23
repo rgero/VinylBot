@@ -64,6 +64,7 @@ describe("ProcessInfo Command", () => {
 
   it("should display a single vinyl result", async () => {
     const mockVinyl = {
+      id: 42,
       artist: "Test Artist",
       album: "Test Album",
       owners: ["user1"],
@@ -85,6 +86,7 @@ describe("ProcessInfo Command", () => {
           expect.objectContaining({
             data: expect.objectContaining({
               title: expect.stringContaining("Test Artist"),
+              url: "https://records.roymond.net/vinyls/42",
             }),
           }),
         ],

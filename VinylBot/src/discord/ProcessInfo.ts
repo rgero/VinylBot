@@ -2,6 +2,7 @@ import {ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilde
 
 import type { Vinyl } from "../interfaces/Vinyl.js";
 import { escapeColons } from "../utils/escapeColons.js";
+import { getVinylUrl } from "../utils/getVinylUrl.js";
 import { getFullVinylsByQuery } from "../services/vinyls.api.js";
 import { getUserById } from "../services/users.api.js";
 
@@ -25,7 +26,7 @@ const buildVinylEmbed = async (vinyl: Vinyl) => {
     ownerValue = names.join(", ");
   }
 
-  return new EmbedBuilder()
+  const embed = new EmbedBuilder()
     .setTitle(limit(`${escapeColons(vinyl.artist)} — ${escapeColons(vinyl.album)}`, 256))
     .setColor(0x8b5cf6)
     .setThumbnail(vinyl.imageUrl || null)
@@ -72,6 +73,13 @@ const buildVinylEmbed = async (vinyl: Vinyl) => {
     .setFooter({
       text: vinyl.doubleLP ? "💿 Double LP" : "💿 Single LP",
     });
+
+  const vinylUrl = getVinylUrl(vinyl.id);
+  if (vinylUrl) {
+    embed.setURL(vinylUrl);
+  }
+
+  return embed;
 };
 
 const ProcessMultiple = async (message: Message, data: Vinyl[]) => {
